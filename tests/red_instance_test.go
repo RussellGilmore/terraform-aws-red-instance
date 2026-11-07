@@ -10,6 +10,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
 	"github.com/aws/aws-sdk-go-v2/service/ec2/types"
+	"github.com/aws/aws-sdk-go-v2/service/iam"
 	"github.com/gruntwork-io/terratest/modules/random"
 	"github.com/gruntwork-io/terratest/modules/terraform"
 	test_structure "github.com/gruntwork-io/terratest/modules/test-structure"
@@ -153,6 +154,39 @@ func TestRedInstanceUsesExistingNetwork(t *testing.T) {
 		}
 		if !found {
 			t.Fatalf("Expected an ingress rule on %s for port 8080 from source SG %s", instanceSG, sourceSG)
+		}
+		// The inline and managed policies must be on the role.
+		roleName := terraform.OutputContext(t, ctx, opts, "role_name")
+		if roleName != strings.ToLower(instanceName)+"-role" {
+			t.Fatalf("Expected role_name %q, got: %q", strings.ToLower(instanceName)+"-role", roleName)
+		}
+
+		iamClient := iam.NewFromConfig(cfg)
+
+		inlineName := strings.ToLower(instanceName) + "-additional-policy"
+		if _, err := iamClient.GetRolePolicy(ctx, &iam.GetRolePolicyInput{
+			RoleName:   aws.String(roleName),
+			PolicyName: aws.String(inlineName),
+		}); err != nil {
+			t.Fatalf("Expected inline policy %q on role %q: %v", inlineName, roleName, err)
+		}
+
+		attached, err := iamClient.ListAttachedRolePolicies(ctx, &iam.ListAttachedRolePoliciesInput{
+			RoleName: aws.String(roleName),
+		})
+		if err != nil {
+			t.Fatalf("Failed to list attached policies for %q: %v", roleName, err)
+		}
+		const wantARN = "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy"
+		foundARN := false
+		for _, p := range attached.AttachedPolicies {
+			if aws.ToString(p.PolicyArn) == wantARN {
+				foundARN = true
+				break
+			}
+		}
+		if !foundARN {
+			t.Fatalf("Expected managed policy %s attached to role %q", wantARN, roleName)
 		}
 	})
 }
