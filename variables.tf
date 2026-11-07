@@ -196,6 +196,23 @@ variable "enable_route53_policy" {
   default     = false
 }
 
+variable "additional_iam_policy_json" {
+  description = "Optional inline IAM policy document (JSON) added to the instance role, e.g. from jsonencode() or an aws_iam_policy_document. Attached before the instance launches."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.additional_iam_policy_json == "" || can(jsondecode(var.additional_iam_policy_json))
+    error_message = "additional_iam_policy_json must be a valid JSON policy document."
+  }
+}
+
+variable "additional_iam_policy_arns" {
+  description = "Optional managed IAM policies to attach to the instance role, as a map of static names to policy ARNs (e.g. { cloudwatch = \"arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy\" }). Attached before the instance launches."
+  type        = map(string)
+  default     = {}
+}
+
 variable "route53_zone_id" {
   description = "Route53 hosted zone ID the instance may modify for DNS-01 challenges. Required when enable_route53_policy is true."
   type        = string

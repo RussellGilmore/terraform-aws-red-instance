@@ -32,3 +32,18 @@ output "security_group_id" {
   description = "The ID of the instance security group."
   value       = aws_security_group.red_sg.id
 }
+
+output "role_name" {
+  description = "Name of the instance's IAM role, for attaching policies outside the module."
+  value       = aws_iam_role.red_role.name
+}
+
+output "role_arn" {
+  description = "ARN of the instance's IAM role."
+  value       = aws_iam_role.red_role.arn
+}
+
+output "instance_profile_name" {
+  description = "Name of the instance profile attached to the instance."
+  value       = aws_iam_instance_profile.red_instance_profile.name
+}

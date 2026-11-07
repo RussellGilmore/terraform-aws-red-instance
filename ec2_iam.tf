@@ -101,3 +101,23 @@ resource "aws_iam_role_policy" "route53_policy" {
 }
 EOF
 }
+
+# Caller-supplied inline policy (e.g. read access to specific SSM
+# parameters). Attached before the instance launches; see depends_on in main.tf.
+resource "aws_iam_role_policy" "additional" {
+  name = "${lower(var.instance_name)}-additional-policy"
+  role = aws_iam_role.red_role.name
+
+  count = var.additional_iam_policy_json != "" ? 1 : 0
+
+  policy = var.additional_iam_policy_json
+}
+
+# Caller-supplied managed policies, keyed by static names so ARNs that are
+# only known at apply time still work with for_each.
+resource "aws_iam_role_policy_attachment" "additional" {
+  for_each = var.additional_iam_policy_arns
+
+  role       = aws_iam_role.red_role.name
+  policy_arn = each.value
+}

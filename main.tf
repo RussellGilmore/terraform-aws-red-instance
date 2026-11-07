@@ -90,4 +90,14 @@ resource "aws_instance" "red-instance" {
     { Name = var.instance_name },
     var.instance_tags,
   )
+
+  # Every role policy is in place before launch, so first-boot code that
+  # uses the instance role (e.g. reading SSM parameters) doesn't race IAM.
+  depends_on = [
+    aws_iam_role_policy_attachment.red_ssm_policy_attachment,
+    aws_iam_role_policy.s3_bucket_policy,
+    aws_iam_role_policy.route53_policy,
+    aws_iam_role_policy.additional,
+    aws_iam_role_policy_attachment.additional,
+  ]
 }

@@ -182,8 +182,10 @@ No modules.
 | [aws_eip.red_instance_eip](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/eip) | resource |
 | [aws_iam_instance_profile.red_instance_profile](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_instance_profile) | resource |
 | [aws_iam_role.red_role](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role) | resource |
+| [aws_iam_role_policy.additional](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy) | resource |
 | [aws_iam_role_policy.route53_policy](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy) | resource |
 | [aws_iam_role_policy.s3_bucket_policy](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy) | resource |
+| [aws_iam_role_policy_attachment.additional](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
 | [aws_iam_role_policy_attachment.red_ssm_policy_attachment](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
 | [aws_instance.red-instance](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/instance) | resource |
 | [aws_internet_gateway.igw](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/internet_gateway) | resource |
@@ -200,6 +202,8 @@ No modules.
 
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
+| <a name="input_additional_iam_policy_arns"></a> [additional\_iam\_policy\_arns](#input\_additional\_iam\_policy\_arns) | Optional managed IAM policies to attach to the instance role, as a map of static names to policy ARNs (e.g. { cloudwatch = "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy" }). Attached before the instance launches. | `map(string)` | `{}` | no |
+| <a name="input_additional_iam_policy_json"></a> [additional\_iam\_policy\_json](#input\_additional\_iam\_policy\_json) | Optional inline IAM policy document (JSON) added to the instance role, e.g. from jsonencode() or an aws\_iam\_policy\_document. Attached before the instance launches. | `string` | `""` | no |
 | <a name="input_additional_tags"></a> [additional\_tags](#input\_additional\_tags) | Additional tags to apply to all resources created by this module. | `map(string)` | `{}` | no |
 | <a name="input_allocate_eip"></a> [allocate\_eip](#input\_allocate\_eip) | Controls whether an Elastic IP should be allocated. | `bool` | `true` | no |
 | <a name="input_ami_name"></a> [ami\_name](#input\_ami\_name) | The name (or name pattern) of the AMI to use for the instance. | `string` | `"ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20250610"` | no |
@@ -233,9 +237,12 @@ No modules.
 | Name | Description |
 | ---- | ----------- |
 | <a name="output_instance_id"></a> [instance\_id](#output\_instance\_id) | The ID of the EC2 instance. |
+| <a name="output_instance_profile_name"></a> [instance\_profile\_name](#output\_instance\_profile\_name) | Name of the instance profile attached to the instance. |
 | <a name="output_private_ip"></a> [private\_ip](#output\_private\_ip) | The primary private IPv4 address of the instance — the pinned private\_ip when set, otherwise the one AWS assigned. |
 | <a name="output_public_dns"></a> [public\_dns](#output\_public\_dns) | The public DNS name of the instance. |
 | <a name="output_public_ip"></a> [public\_ip](#output\_public\_ip) | The public IP address of the instance (EIP when allocated). |
+| <a name="output_role_arn"></a> [role\_arn](#output\_role\_arn) | ARN of the instance's IAM role. |
+| <a name="output_role_name"></a> [role\_name](#output\_role\_name) | Name of the instance's IAM role, for attaching policies outside the module. |
 | <a name="output_security_group_id"></a> [security\_group\_id](#output\_security\_group\_id) | The ID of the instance security group. |
 | <a name="output_subnet_id"></a> [subnet\_id](#output\_subnet\_id) | The subnet ID the instance is deployed in — created by the module when create\_vpc is true, or the supplied subnet\_id when false. |
 | <a name="output_vpc_id"></a> [vpc\_id](#output\_vpc\_id) | The VPC ID the instance is deployed in — created by the module when create\_vpc is true, or the supplied vpc\_id when false. |
