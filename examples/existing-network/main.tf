@@ -92,6 +92,21 @@ module "red_instance" {
     },
   ]
 
+  # Inline policy: read-only access to an example SSM parameter path.
+  additional_iam_policy_json = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = "ssm:GetParameter"
+      Resource = "arn:aws:ssm:${var.region}:*:parameter/${var.project_name}/*"
+    }]
+  })
+
+  # Managed policy, keyed by a static name.
+  additional_iam_policy_arns = {
+    cloudwatch = "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy"
+  }
+
   additional_tags = {
     Environment = "example"
   }
@@ -130,4 +145,9 @@ output "security_group_id" {
 output "source_security_group_id" {
   description = "The source security group the 8080 rule should reference."
   value       = aws_security_group.source.id
+}
+
+output "role_name" {
+  description = "The instance role, whose policies the test inspects."
+  value       = module.red_instance.role_name
 }
