@@ -1,4 +1,29 @@
 # The resources are created conditionally based on the value of the create_vpc variable.
+
+# Inputs to AZ selection (see local.subnet_az in locals.tf). Only read when
+# create_vpc is true and no availability_zone is given.
+data "aws_availability_zones" "standard" {
+  count = var.create_vpc && var.availability_zone == "" ? 1 : 0
+
+  state = "available"
+
+  filter {
+    name   = "opt-in-status"
+    values = ["opt-in-not-required"]
+  }
+}
+
+data "aws_ec2_instance_type_offerings" "supported" {
+  count = var.create_vpc && var.availability_zone == "" ? 1 : 0
+
+  location_type = "availability-zone"
+
+  filter {
+    name   = "instance-type"
+    values = [var.instance_type]
+  }
+}
+
 # Justification: Flow Logs and other features are not required for a red instance.
 # trivy:ignore:AVD-AWS-0178
 resource "aws_vpc" "main" {
@@ -13,7 +38,8 @@ resource "aws_vpc" "main" {
   )
 }
 
-# Create a public subnet with smart AZ selection
+# Public subnet in local.subnet_az: the given availability_zone, or the
+# first standard AZ that offers the instance type.
 # Justification: This is a public subnet for the red instance
 # trivy:ignore:AVD-AWS-0164
 resource "aws_subnet" "public" {
@@ -21,14 +47,24 @@ resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.main[0].id
   cidr_block              = "10.0.1.0/24"
   map_public_ip_on_launch = true
-
-  # Only specify AZ if explicitly provided
-  availability_zone = var.availability_zone != "" ? var.availability_zone : null
+  availability_zone       = local.subnet_az
 
   tags = merge(
     local.tags,
     { Name = "${lower(var.instance_name)}-red-instance-public-subnet" },
   )
+
+  # Prevent replacement of the subnet if the availability zone changes due to AZ selection logic from previous versions of the module.
+  lifecycle {
+    # Existing subnets were placed by AWS before AZ selection existed; don't
+    # replace them (and their instance) just because the computed AZ differs.
+    ignore_changes = [availability_zone]
+
+    precondition {
+      condition     = local.subnet_az != null
+      error_message = "No standard Availability Zone in this region offers instance type ${var.instance_type}. Choose another instance_type or set availability_zone."
+    }
+  }
 }
 
 # Create an internet gateway
