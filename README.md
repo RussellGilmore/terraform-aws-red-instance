@@ -43,6 +43,8 @@ brew install aquasecurity/trivy/trivy
 - Optionally creates a public Route 53 DNS record for the instance
 - Optionally passes a user data script into instance creation
 - Optionally attaches a bucket-scoped S3 access policy to the instance role
+- Optionally extends the instance role with a caller-supplied inline policy
+  and/or managed policy ARNs, attached before the instance launches
 
 ## Usage
 
