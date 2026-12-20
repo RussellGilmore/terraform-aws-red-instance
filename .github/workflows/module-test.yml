@@ -14,11 +14,11 @@ jobs:
       - name: Install Terraform
         uses: hashicorp/setup-terraform@v4.0.1
         with:
-          terraform_version: 1.15.0
+          terraform_version: 1.17.3
       - name: Set up Go
-        uses: actions/setup-go@v7.0.0
+        uses: actions/setup-go@v7.1.0
         with:
-          go-version: "1.26.2"
+          go-version: "1.27.4"
       - name: Checkout code
         uses: actions/checkout@v7.0.1
       - name: Setup Dependencies
@@ -30,4 +30,4 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
         working-directory: tests/
-        run: go test -timeout 30m red_instance_test.go -v
+        run: go test -timeout 10m red_backend_test.go -v
