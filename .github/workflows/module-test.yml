@@ -30,4 +30,4 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
         working-directory: tests/
-        run: go test -timeout 10m red_backend_test.go -v
+        run: go test -timeout 10m red_instance_test.go -v
