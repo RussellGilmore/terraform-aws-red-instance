@@ -122,15 +122,25 @@ variable "create_vpc" {
 }
 
 variable "vpc_id" {
-  description = "ID of an existing VPC to use when create_vpc is false."
+  description = "ID of an existing VPC to use when create_vpc is false. Required when create_vpc is false."
   type        = string
   default     = ""
+
+  validation {
+    condition     = var.create_vpc || can(regex("^vpc-[0-9a-f]+$", var.vpc_id))
+    error_message = "vpc_id must be set to an existing VPC ID (vpc-...) when create_vpc is false."
+  }
 }
 
 variable "subnet_id" {
-  description = "ID of an existing subnet to use when create_vpc is false."
+  description = "ID of an existing subnet to use when create_vpc is false. Required when create_vpc is false."
   type        = string
   default     = ""
+
+  validation {
+    condition     = var.create_vpc || can(regex("^subnet-[0-9a-f]+$", var.subnet_id))
+    error_message = "subnet_id must be set to an existing subnet ID (subnet-...) when create_vpc is false."
+  }
 }
 
 variable "availability_zone" {
