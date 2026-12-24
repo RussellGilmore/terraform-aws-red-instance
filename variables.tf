@@ -249,7 +249,12 @@ variable "additional_iam_policy_arns" {
 }
 
 variable "route53_zone_id" {
-  description = "Route53 hosted zone ID the instance may modify for DNS-01 challenges. Required when enable_route53_policy is true."
+  description = "Route53 hosted zone ID the instance may modify for DNS-01 challenges (e.g. Z0123456789ABCDEFGHIJ, without a /hostedzone/ prefix). Required when enable_route53_policy is true."
   type        = string
   default     = ""
+
+  validation {
+    condition     = !var.enable_route53_policy || can(regex("^Z[A-Z0-9]+$", var.route53_zone_id))
+    error_message = "route53_zone_id must be a hosted zone ID such as Z0123456789ABCDEFGHIJ (no /hostedzone/ prefix) when enable_route53_policy is true."
+  }
 }
