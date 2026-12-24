@@ -188,21 +188,41 @@ variable "s3_bucket_name" {
 ####################################################################################################
 # Public DNS
 variable "enable_public_dns" {
-  description = "Create a public Route53 A record pointing at the instance's EIP."
+  description = "Create a public Route53 A record pointing at the instance's EIP. Requires allocate_eip, apex_domain and dns_name."
   type        = bool
   default     = false
+
+  validation {
+    condition     = !var.enable_public_dns || var.allocate_eip
+    error_message = "enable_public_dns requires allocate_eip = true, because the DNS record points at the instance's Elastic IP."
+  }
 }
 
 variable "apex_domain" {
-  description = "Apex domain whose hosted zone holds the DNS record."
+  description = "Apex domain whose hosted zone holds the DNS record (e.g. example.com). Required when enable_public_dns is true."
   type        = string
   default     = ""
+
+  validation {
+    condition     = !var.enable_public_dns || trimsuffix(var.apex_domain, ".") != ""
+    error_message = "apex_domain must be set when enable_public_dns is true."
+  }
 }
 
 variable "dns_name" {
-  description = "FQDN for the public DNS record."
+  description = "FQDN for the public DNS record (e.g. web.example.com). Must be apex_domain or a name under it. Required when enable_public_dns is true."
   type        = string
   default     = ""
+
+  validation {
+    condition = !var.enable_public_dns || (
+      trimsuffix(var.dns_name, ".") != "" && (
+        trimsuffix(var.dns_name, ".") == trimsuffix(var.apex_domain, ".") ||
+        endswith(trimsuffix(var.dns_name, "."), ".${trimsuffix(var.apex_domain, ".")}")
+      )
+    )
+    error_message = "dns_name must be set when enable_public_dns is true, and must be apex_domain itself or a name under it (e.g. web.example.com for example.com)."
+  }
 }
 
 variable "enable_route53_policy" {
