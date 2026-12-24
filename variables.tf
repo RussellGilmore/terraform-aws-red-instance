@@ -175,9 +175,14 @@ variable "enable_s3_bucket_policy" {
 }
 
 variable "s3_bucket_name" {
-  description = "Name of the S3 bucket the instance role may access."
+  description = "Name of the S3 bucket the instance role may access (a bucket name, not an ARN). Required when enable_s3_bucket_policy is true."
   type        = string
   default     = ""
+
+  validation {
+    condition     = !var.enable_s3_bucket_policy || can(regex("^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$", var.s3_bucket_name))
+    error_message = "s3_bucket_name must be a valid S3 bucket name (3-63 lowercase letters, digits, '.' or '-', not an ARN) when enable_s3_bucket_policy is true."
+  }
 }
 
 ####################################################################################################
