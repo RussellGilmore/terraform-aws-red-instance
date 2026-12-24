@@ -8,8 +8,8 @@ Manager. No SSH keys, no bastion, no manual setup.
 
 **Requirements:**
 
-1. Terraform >= 1.15.0
-2. Trivy >= 0.68.2
+1. Terraform >= 1.17.0
+2. Trivy >= 0.77.0
 
 Trivy can be installed via Homebrew on macOS with the command:
 
@@ -58,6 +58,7 @@ provider "aws" {
 
 module "instance" {
   source = "RussellGilmore/red-instance/aws"
+  version = "~> 3.0"
 
   project_name  = "my-project"
   instance_name = "web"
@@ -74,12 +75,11 @@ module "instance" {
 
 Connect with: `aws ssm start-session --target <instance_id>`.
 
-To place the instance in an existing network (e.g. red-network), set
-`create_vpc = false` and pass `vpc_id`/`subnet_id` — see
-[`examples/with-network`](./examples/with-network).
-
-To use with `red-network`, set `create_vpc = false` and pass
-`vpc_id`/`subnet_id` — below is an example configuration.
+To place the instance in an existing network, set `create_vpc = false` and pass
+`vpc_id`/`subnet_id` — see
+[`examples/existing-network`](./examples/existing-network). With
+[red-network](https://github.com/RussellGilmore/terraform-aws-red-network), that
+looks like this:
 
 ```hcl
 variable "region" {
