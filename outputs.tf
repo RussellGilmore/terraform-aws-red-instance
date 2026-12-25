@@ -14,18 +14,20 @@ output "subnet_id" {
 }
 
 output "public_ip" {
-  description = "The public IP address of the instance (EIP when allocated)."
-  value       = var.allocate_eip ? aws_eip.red_instance_eip[0].public_ip : "Public IP not allocated"
+  description = "The instance's public IPv4 address: the Elastic IP when allocate_eip is true, otherwise the address AWS auto-assigned at launch. Null when the instance has no public IP."
+  # coalesce() skips null and "" (no auto-assigned address) and errors when
+  # nothing is left, which try() turns into null.
+  value = try(coalesce(one(aws_eip.red_instance_eip[*].public_ip), aws_instance.red-instance.public_ip), null)
+}
+
+output "public_dns" {
+  description = "The FQDN of the instance's public Route 53 record. Null when enable_public_dns is false."
+  value       = one(aws_route53_record.red_instance_dns[*].fqdn)
 }
 
 output "private_ip" {
   description = "The primary private IPv4 address of the instance — the pinned private_ip when set, otherwise the one AWS assigned."
   value       = aws_instance.red-instance.private_ip
-}
-
-output "public_dns" {
-  description = "The public DNS name of the instance."
-  value       = var.enable_public_dns ? aws_route53_record.red_instance_dns[0].fqdn : "Public DNS not allocated"
 }
 
 output "security_group_id" {

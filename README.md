@@ -245,8 +245,8 @@ No modules.
 | <a name="output_instance_id"></a> [instance\_id](#output\_instance\_id) | The ID of the EC2 instance. |
 | <a name="output_instance_profile_name"></a> [instance\_profile\_name](#output\_instance\_profile\_name) | Name of the instance profile attached to the instance. |
 | <a name="output_private_ip"></a> [private\_ip](#output\_private\_ip) | The primary private IPv4 address of the instance — the pinned private\_ip when set, otherwise the one AWS assigned. |
-| <a name="output_public_dns"></a> [public\_dns](#output\_public\_dns) | The public DNS name of the instance. |
-| <a name="output_public_ip"></a> [public\_ip](#output\_public\_ip) | The public IP address of the instance (EIP when allocated). |
+| <a name="output_public_dns"></a> [public\_dns](#output\_public\_dns) | The FQDN of the instance's public Route 53 record. Null when enable\_public\_dns is false. |
+| <a name="output_public_ip"></a> [public\_ip](#output\_public\_ip) | The instance's public IPv4 address: the Elastic IP when allocate\_eip is true, otherwise the address AWS auto-assigned at launch. Null when the instance has no public IP. |
 | <a name="output_role_arn"></a> [role\_arn](#output\_role\_arn) | ARN of the instance's IAM role. |
 | <a name="output_role_name"></a> [role\_name](#output\_role\_name) | Name of the instance's IAM role, for attaching policies outside the module. |
 | <a name="output_security_group_id"></a> [security\_group\_id](#output\_security\_group\_id) | The ID of the instance security group. |
