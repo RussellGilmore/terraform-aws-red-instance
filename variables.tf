@@ -52,9 +52,9 @@ variable "instance_type" {
 }
 
 variable "ami_name" {
-  description = "The name (or name pattern) of the AMI to use for the instance."
+  description = "Name (or name pattern) of the AMI to launch. Defaults to a dated Ubuntu 26.04 LTS (Resolute Raccoon) arm64 build, so a module upgrade is the only thing that changes it; set this to choose your own image. Changing the AMI replaces the instance."
   type        = string
-  default     = "ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-20250610"
+  default     = "ubuntu/images/hvm-ssd-gp3/ubuntu-resolute-26.04-arm64-server-20261218"
 }
 
 variable "ami_owner" {

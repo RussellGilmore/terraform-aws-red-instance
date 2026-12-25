@@ -38,13 +38,13 @@ SWAP_SIZE="${SWAP_SIZE:-}"
 AMAZON_TIME_SYNC="${AMAZON_TIME_SYNC:-false}"
 
 # Admin utilities installed unless INSTALL_UTILITIES=false.
-#   jq        JSON processing (AWS CLI output)
-#   htop      process viewer
-#   tmux      keeps work running if an SSM session drops
-#   tree      directory listings
-#   ncdu      find what's filling the disk
-#   dnsutils  dig / nslookup for DNS troubleshooting
-UTILITIES=(jq htop tmux tree ncdu dnsutils)
+#   jq              JSON processing (AWS CLI output)
+#   htop            process viewer
+#   tmux            keeps work running if an SSM session drops
+#   tree            directory listings
+#   ncdu            find what's filling the disk
+#   bind9-dnsutils  dig / nslookup for DNS troubleshooting
+UTILITIES=(jq htop tmux tree ncdu bind9-dnsutils)
 
 # AWS CLI v2 install script and the AWS CLI Team signing key, from
 # https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html
