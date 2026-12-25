@@ -38,6 +38,8 @@ brew install aquasecurity/trivy/trivy
 - Dynamically creates ingress security group rules from a caller-supplied list
 - Configurable egress rules, defaulting to the outbound access SSM and OS
   updates require
+- Ships an optional setup script ([`scripts/init.sh`](./scripts/init.sh)) that
+  installs a signature-verified AWS CLI v2 and common admin tools, unattended
 - Optionally provisions a minimal public VPC, or drops into an existing network
   you supply
 - Optionally creates a public Route 53 DNS record for the instance
