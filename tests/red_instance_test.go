@@ -2,6 +2,7 @@ package test
 
 import (
 	"fmt"
+	"net"
 	"os"
 	"strings"
 	"testing"
@@ -60,8 +61,8 @@ func TestRedInstanceCreatesNetwork(t *testing.T) {
 		}
 
 		publicIP := terraform.OutputContext(t, ctx, opts, "public_ip")
-		if publicIP == "Public IP not allocated" || publicIP == "" {
-			t.Fatalf("Expected a public IP, got: %q", publicIP)
+		if net.ParseIP(publicIP).To4() == nil {
+			t.Fatalf("Expected a public IPv4 address, got: %q", publicIP)
 		}
 		privateIP := terraform.OutputContext(t, ctx, opts, "private_ip")
 		if !strings.HasPrefix(privateIP, "10.0.1.") {
